@@ -858,7 +858,10 @@
     const TERMINAL_COLORS = {
       'PNC': 'ADD8E6', 'PNIT': 'FFFFE0', 'DGT': 'E0FFE0',
       'BCT': 'FFE4E1', 'HJNC': 'F0E68C', 'HPNT': 'E6E6FA',
-      'OLD TML': 'C1E1C1', '타부두': 'EADCF8',
+      'OLD TML': 'C1E1C1', '타부두': 'EADCF8', '로컬양하': '7B1FA2',
+    };
+    const TERMINAL_FONT_COLORS = {
+      '로컬양하': 'FFFF00',
     };
 
     // Firebase Configuration
@@ -1086,7 +1089,8 @@
         if (r['Loading Terminal']) r['Loading Terminal'] = mapTerminal(r['Loading Terminal']);
         if (r['Discharging Terminal']) r['Discharging Terminal'] = mapTerminal(r['Discharging Terminal']);
         if (!normStr(r['Loaded Vessel/Voyage'])) {
-          r['Loading Terminal'] = '타부두';
+          const dp = normStr(r['Discharge Port']).toUpperCase();
+          r['Loading Terminal'] = dp === 'KRPUS' ? '로컬양하' : '타부두';
         }
         return r;
       });
@@ -1265,9 +1269,10 @@
           const cellRef = XLSX.utils.encode_cell({ r, c: ci });
           const cell = ws_itps[cellRef];
           if (cell && cell.v && TERMINAL_COLORS[cell.v]) {
+            const fontColor = TERMINAL_FONT_COLORS[cell.v];
             cell.s = {
               fill: { patternType: 'solid', fgColor: { rgb: TERMINAL_COLORS[cell.v] } },
-              font: { bold: true },
+              font: fontColor ? { bold: true, color: { rgb: fontColor } } : { bold: true },
               alignment: { horizontal: 'center' }
             };
           }
@@ -1562,7 +1567,7 @@
           // 터미널 색상 (상세 목록)
           if (!isSummary && k === 'Loading Terminal' && TERMINAL_COLORS[val]) {
             td.style.background = `#${TERMINAL_COLORS[val]}`;
-            td.style.color = '#000';
+            td.style.color = TERMINAL_FONT_COLORS[val] ? `#${TERMINAL_FONT_COLORS[val]}` : '#000';
             td.style.fontWeight = '700';
           }
           tr.appendChild(td);

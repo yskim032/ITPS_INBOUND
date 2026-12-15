@@ -1,7 +1,7 @@
 from flask import Flask, request, jsonify, send_file, render_template_string
 import pandas as pd
 import openpyxl
-from openpyxl.styles import PatternFill
+from openpyxl.styles import PatternFill, Font
 from openpyxl.utils import get_column_letter
 import os
 import io
@@ -205,7 +205,13 @@ def process_files(tsteam_bytes, itps_bytes, tsteam_filename,
         empty_vessel = itps_data['Loaded Vessel/Voyage'].isna() | (
             itps_data['Loaded Vessel/Voyage'].astype(str).str.strip().isin(['', 'nan', 'None'])
         )
-        itps_data.loc[empty_vessel, 'Loading Terminal'] = '타부두'
+        dp_krpus = (
+            itps_data['Discharge Port'].astype(str).str.strip().str.upper() == 'KRPUS'
+            if 'Discharge Port' in itps_data.columns
+            else False
+        )
+        itps_data.loc[empty_vessel & dp_krpus, 'Loading Terminal'] = '로컬양하'
+        itps_data.loc[empty_vessel & ~dp_krpus, 'Loading Terminal'] = '타부두'
 
     # ── 10. 정렬 (Loading Terminal 기준, 알파벳 순, 빈 값 하순) ──────────
     itps_data = itps_data.sort_values(
@@ -287,7 +293,11 @@ def process_files(tsteam_bytes, itps_bytes, tsteam_filename,
         'HJNC': PatternFill(start_color="F0E68C", end_color="F0E68C", fill_type="solid"),
         'HPNT': PatternFill(start_color="E6E6FA", end_color="E6E6FA", fill_type="solid"),
         '타부두': PatternFill(start_color="EADCF8", end_color="EADCF8", fill_type="solid"),
+        '로컬양하': PatternFill(start_color="7B1FA2", end_color="7B1FA2", fill_type="solid"),
         'OLD PORT FEEDER TERMINAL': PatternFill(start_color="F5F5F5", end_color="F5F5F5", fill_type="solid"),
+    }
+    font_colors = {
+        '로컬양하': Font(bold=True, color="FFFF00"),
     }
 
     dis_col = load_col = None
@@ -300,6 +310,8 @@ def process_files(tsteam_bytes, itps_bytes, tsteam_filename,
             val = str(sheet[f"{col_let}{r}"].value).strip()
             if val in fills:
                 sheet[f"{col_let}{r}"].fill = fills[val]
+            if val in font_colors:
+                sheet[f"{col_let}{r}"].font = font_colors[val]
 
     if dis_col: color_rows(ws_itps, dis_col)
     if load_col: color_rows(ws_itps, load_col)
