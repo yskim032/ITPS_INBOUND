@@ -858,7 +858,7 @@
     const TERMINAL_COLORS = {
       'PNC': 'ADD8E6', 'PNIT': 'FFFFE0', 'DGT': 'E0FFE0',
       'BCT': 'FFE4E1', 'HJNC': 'F0E68C', 'HPNT': 'E6E6FA',
-      'OLD TML': 'C1E1C1',
+      'OLD TML': 'C1E1C1', '타부두': 'EADCF8',
     };
 
     // Firebase Configuration
@@ -1085,6 +1085,9 @@
       data = data.map(r => {
         if (r['Loading Terminal']) r['Loading Terminal'] = mapTerminal(r['Loading Terminal']);
         if (r['Discharging Terminal']) r['Discharging Terminal'] = mapTerminal(r['Discharging Terminal']);
+        if (!normStr(r['Loaded Vessel/Voyage'])) {
+          r['Loading Terminal'] = '타부두';
+        }
         return r;
       });
 

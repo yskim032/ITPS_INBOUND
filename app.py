@@ -201,6 +201,11 @@ def process_files(tsteam_bytes, itps_bytes, tsteam_filename,
     if 'Loading Terminal' in itps_data.columns:
         itps_data['Loading Terminal'] = itps_data['Loading Terminal'].replace(terminal_map)
         itps_data['Loading Terminal'] = itps_data['Loading Terminal'].fillna('')
+    if 'Loaded Vessel/Voyage' in itps_data.columns and 'Loading Terminal' in itps_data.columns:
+        empty_vessel = itps_data['Loaded Vessel/Voyage'].isna() | (
+            itps_data['Loaded Vessel/Voyage'].astype(str).str.strip().isin(['', 'nan', 'None'])
+        )
+        itps_data.loc[empty_vessel, 'Loading Terminal'] = '타부두'
 
     # ── 10. 정렬 (Loading Terminal 기준, 알파벳 순, 빈 값 하순) ──────────
     itps_data = itps_data.sort_values(
@@ -281,6 +286,7 @@ def process_files(tsteam_bytes, itps_bytes, tsteam_filename,
         'BCT':  PatternFill(start_color="FFE4E1", end_color="FFE4E1", fill_type="solid"),
         'HJNC': PatternFill(start_color="F0E68C", end_color="F0E68C", fill_type="solid"),
         'HPNT': PatternFill(start_color="E6E6FA", end_color="E6E6FA", fill_type="solid"),
+        '타부두': PatternFill(start_color="EADCF8", end_color="EADCF8", fill_type="solid"),
         'OLD PORT FEEDER TERMINAL': PatternFill(start_color="F5F5F5", end_color="F5F5F5", fill_type="solid"),
     }
 
